@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Form Validator</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #cccccc;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --focus-color: #3498db;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .form-container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 40px 10px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--focus-color);
+        }
+
+        input.valid {
+            border-color: var(--success-color);
+        }
+
+        input.invalid {
+            border-color: var(--error-color);
+        }
+
+        .feedback {
+            font-size: 13px;
+            margin-top: 5px;
+            display: block;
+            color: #7f8c8d;
+        }
+
+        .feedback.valid {
+            color: var(--success-color);
+        }
+
+        .feedback.invalid {
+            color: var(--error-color);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--focus-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Registration Form</h2>
+    <form id="registrationForm" autocomplete="off">
+        
+        <div class="form-group">
+            <label for="username">Username</label>
+            <div class="input-wrapper">
+                <input type="text" id="username" placeholder="e.g., Zai12">
+            </div>
+            <span id="usernameFeedback" class="feedback">Enter 5–15 alphanumeric characters.</span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="password" placeholder="••••••••">
+            </div>
+            <span id="passwordFeedback" class="feedback">Min 8 chars, 1 uppercase, 1 digit, 1 special char.</span>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Nigerian Phone Number</label>
+            <div class="input-wrapper">
+                <input type="text" id="phone" placeholder="+2348012345678">
+            </div>
+            <span id="phoneFeedback" class="feedback">Must start with +234 followed by 10 digits.</span>
+        </div>
+
+        <button type="submit" id="submitBtn" disabled>Register</button>
+    </form>
+</div>
+
+<script>
+    const regexPatterns = {
+    
+        username: /^[a-zA-Z0-9]{5,15}$/,
+        password: /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/,
+        phone: /^\+234\d{10}$/
+    };
+
+    const fields = {
+        username: {
+            input: document.getElementById('username'),
+            feedback: document.getElementById('usernameFeedback'),
+            defaultText: 'Enter 5–15 alphanumeric characters.'
+        },
+        password: {
+            input: document.getElementById('password'),
+            feedback: document.getElementById('passwordFeedback'),
+            defaultText: 'Min 8 chars, 1 uppercase, 1 digit, 1 special char.'
+        },
+        phone: {
+            input: document.getElementById('phone'),
+            feedback: document.getElementById('phoneFeedback'),
+            defaultText: 'Must start with +234 followed by 10 digits.'
+        }
+    };
+    const submitBtn = document.getElementById('submitBtn');
+    const form = document.getElementById('registrationForm');
+
+    function validateField(fieldName) {
+        const field = fields[fieldName];
+        const value = field.input.value;
+        const pattern = regexPatterns[fieldName];
+
+        if (value === "") {
+            field.input.className = "";
+            field.feedback.className = "feedback";
+            field.feedback.textContent = field.defaultText;
+            return false;
+        }
+
+        const isValid = pattern.test(value);
+
+        if (isValid) {
+            field.input.className = "valid";
+            field.feedback.className = "feedback valid";
+            field.feedback.textContent = "✓ Looks good!";
+            return true;
+        } else {
+            field.input.className = "invalid";
+            field.feedback.className = "feedback invalid";
+            field.feedback.textContent = `✗ Invalid format. ${field.defaultText}`;
+            return false;
+        }
+    }
+
+    function checkFormValidity() {
+        const isUsernameValid = validateField('username');
+        const isPasswordValid = validateField('password');
+        const isPhoneValid = validateField('phone');
+
+        submitBtn.disabled = !(isUsernameValid && isPasswordValid && isPhoneValid);
+    }
+
+    Object.keys(fields).forEach(fieldName => {
+        fields[fieldName].input.addEventListener('input', checkFormValidity);
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        alert('Registration successful!');
+        form.reset();
+        checkFormValidity(); 
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dynamic Shopping Cart</title>
+
+  <style>
+     body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      gap: 30px;
+    }
+
+    .catalog-section {
+      flex: 2;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      background: #ffffff;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-card h3 {
+      margin: 0 0 10px 0;
+      color: #333;
+    }
+
+    .product-card p {
+      color: #666;
+      font-size: 14px;
+      margin: 0 0 15px 0;
+    }
+
+    .product-price {
+      font-size: 18px;
+      font-weight: bold;
+      color: #0066cc;
+      margin-bottom: 15px;
+      display: block;
+    }
+
+    .btn-add {
+      background-color: #0066cc;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+    }
+
+    .btn-add:hover {
+      background-color: #004499;
+    }
+
+    .cart-section {
+      flex: 1;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      height: fit-content;
+    }
+
+    .cart-section h2 {
+      margin-top: 0;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9f9f9;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #eee;
+      border-radius: 4px;
+    }
+
+    .cart-item p {
+      margin: 0;
+    }
+
+    .cart-item-price {
+      color: #666;
+      font-size: 13px;
+    }
+
+    .btn-remove {
+      background: none;
+      border: none;
+      color: #cc0000;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-remove:hover {
+      text-decoration: underline;
+    }
+
+    .cart-total {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 2px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .empty-message {
+      color: #888;
+      text-align: center;
+      font-style: italic;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+    
+    <div class="catalog-section">
+      <h2>Product Catalog</h2>
+      <h3>Discover Our Products!</h3>
+      <div id="product-list" class="product-grid"></div>
+    </div>
+
+    
+    <div class="cart-section">
+      <h2>Your Cart</h2>
+      <div id="cart-items">
+        <!-- Dynamic items show up here -->
+      </div>
+      <div class="cart-total">
+        <span>Total Price:</span>
+        <span id="cart-total-price">₦0.00</span>
+      </div>
+    </div>
+
+  </div>
+    <script>
+         class Product {
+      constructor(id, name, price, description) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.description = description;
+      }
+    }
+
+    class ShoppingCart {
+      constructor() {
+        this.items = []; 
+      }
+
+      addItem(productInstance) {
+        this.items.push(productInstance);
+        this.updateUI();
+      }
+
+      removeItem(index) {
+        this.items.splice(index, 1);
+        this.updateUI();
+      }
+
+
+      calculateTotal() {
+        return this.items.reduce((sum, item) => sum + item.price, 0);
+      }
+
+      updateUI() {
+        const cartContainer = document.getElementById("cart-items");
+        const totalDisplay = document.getElementById("cart-total-price");
+
+        cartContainer.innerHTML = "";
+
+        if (this.items.length === 0) {
+          cartContainer.innerHTML = '<p class="empty-message">Your cart is empty.</p>';
+        } 
+        else {
+          
+          this.items.forEach((item, index) => {
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "cart-item";
+            itemDiv.innerHTML = `
+              <div>
+                <p><strong>${item.name}</strong></p>
+                <p class="cart-item-price">₦${item.price.toLocaleString()}</p>
+              </div>
+              <button class="btn-remove" onclick="cart.removeItem(${index})">Remove</button>
+            `;
+            cartContainer.appendChild(itemDiv);
+          });
+        }
+
+        totalDisplay.innerText = `₦${this.calculateTotal().toLocaleString()}`;
+      }
+    }
+
+    const cart = new ShoppingCart();
+
+    const catalog = [
+      new Product(1, "Moisturizing Shampoo", 5000, "Moisturizes and conditions hair."),
+      new Product(2, "Clarifying Shampoo", 6500, "Clarifies and removes buildup from hair."),
+      new Product(3, "Hydrating Deep Conditioner", 7000, "Provides intense hydration and nourishment for dry hair."),
+      new Product(4, "Leave-In Conditioner", 5500, "Provides long-lasting moisture and protection for hair."),
+      new Product(5, "Ayuverdic Hair Butter", 12000, "Seals in moisture and provides nourishment for hair.")
+    ];
+
+    const productListContainer = document.getElementById("product-list");
+
+    catalog.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.innerHTML = `
+        <div>
+          <h3>${product.name}</h3>
+          <p>${product.description}</p>
+          <span class="product-price">₦${product.price.toLocaleString()}</span>
+        </div>
+        <button class="btn-add" onclick="cart.addItem(catalog.find(p => p.id === ${product.id}))">
+          Add to Cart
+        </button>
+      `;
+      productListContainer.appendChild(card);
+    });
+
+    cart.updateUI();
+    </script>
+</body>
+</html>

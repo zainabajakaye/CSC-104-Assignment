@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classic Library Management System</title>
+  <style>
+    
+    :root {
+      --bg-main: #f4f6f9;
+      --navy-dark: #1b2a47;     
+      --accent-gold: #c5a059;    
+      --text-main: #222222;
+      --text-muted: #555555;
+      --border-color: #d1d8e0;
+      --success-green: #27ae60;
+      --alert-red: #c0392b;
+    }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', Times, serif; /* Classic serif font family */
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+      padding: 40px 20px;
+    }
+
+    header {
+      text-align: center;
+      max-width: 1200px;
+      margin: 0 auto 40px auto;
+      border-bottom: 3px double var(--navy-dark); /* Traditional double border */
+      padding-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      color: var(--navy-dark);
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: bold;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin: 0;
+    }
+
+    .dashboard {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 40px;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 4px; 
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.4rem;
+      color: var(--navy-dark);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid var(--accent-gold);
+      padding-bottom: 12px;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      color: var(--navy-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      font-size: 15px;
+      font-family: Arial, sans-serif; /* Clean sans-serif input fields */
+      box-sizing: border-box;
+      background-color: #fafafa;
+    }
+
+    .form-group input:focus {
+      border-color: var(--navy-dark);
+      background-color: #ffffff;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 2px;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-add {
+      background-color: var(--navy-dark);
+    }
+
+    .btn-add:hover {
+      background-color: var(--navy-light);
+    }
+
+    /* --- Book Grid Items --- */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 25px;
+    }
+
+    .book-item {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 2px;
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--navy-dark); /* Bold accent bar top instead of neon border */
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .book-item.on-loan {
+      border-top-color: var(--border-color);
+      background-color: #fcfcfc;
+    }
+
+    .book-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #111111;
+      margin: 0 0 6px 0;
+      line-height: 1.3;
+    }
+
+    .book-author {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin: 0 0 20px 0;
+    }
+
+    /* --- Status Badging --- */
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .status-label {
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-available {
+      color: var(--success-green);
+    }
+
+    .status-loaned {
+      color: var(--alert-red);
+    }
+
+    .btn-toggle {
+      background-color: transparent;
+      color: var(--navy-dark);
+      border: 1px solid var(--navy-dark);
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .btn-toggle:hover {
+      background-color: var(--navy-dark);
+      color: white;
+    }
+
+    .btn-toggle.return-btn {
+      color: var(--text-muted);
+      border-color: var(--border-color);
+    }
+
+    .btn-toggle.return-btn:hover {
+      background-color: #eeeeee;
+      color: black;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>The Reader's Archive</h1>
+    <p>Classic Institutional Archive Management System</p>
+  </header>
+
+  <div class="dashboard">
+    
+   
+    <div>
+      <div class="card">
+        <h2>Register New Book</h2>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="input-title" placeholder="e.g., What True Love Looks Like">
+        </div>
+        <div class="form-group">
+          <label>Author</label>
+          <input type="text" id="input-author" placeholder="e.g., Zainab Ajakaye">
+        </div>
+        <div class="form-group">
+          <label>Year of Publication</label>
+          <input type="number" id="input-year" placeholder="e.g., 2020">
+        </div>
+        <button class="btn-add" onclick="app.addNewBook()">Register Book</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Available Books</h2>
+      <div id="shelf-display" class="books-grid">
+        
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+
+    class Book {
+      constructor(title, author, year) {
+        this.title = title;
+        this.author = author;
+        this.year = year;
+        this.available = true; 
+      }
+    }
+
+    class Library {
+      constructor(name) {
+        this.name = name;
+        this.books = []; 
+      }
+
+      addBook(bookInstance) {
+        if (bookInstance instanceof Book) {
+          this.books.push(bookInstance);
+          this.updateUI();
+        }
+      }
+
+      toggleBookStatus(index) {
+        const book = this.books[index];
+        if (book) {
+          book.available = !book.available;
+          this.updateUI();
+        }
+      }
+
+      updateUI() {
+        const shelf = document.getElementById("shelf-display");
+        shelf.innerHTML = ""; 
+
+        if (this.books.length === 0) {
+          shelf.innerHTML = '<p style="color: #777; grid-column: 1/-1; text-align: center; font-style: italic;">The archive index is currently clear.</p>';
+          return;
+        }
+
+        
+        this.books.forEach((book, index) => {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = `book-item ${book.available ? '' : 'on-loan'}`;
+          
+          itemDiv.innerHTML = `
+            <div>
+              <div class="book-title">${book.title}</div>
+              <div class="book-author">By ${book.author} (${book.year})</div>
+            </div>
+            <div>
+              <div class="status-row">
+                <span style="font-size: 12px; color: #777;">Status:</span>
+                <span class="status-label ${book.available ? 'status-available' : 'status-loaned'}">
+                  ${book.available ? 'In Vault' : 'Out on Loan'}
+                </span>
+              </div>
+              <button class="btn-toggle ${book.available ? '' : 'return-btn'}" onclick="app.library.toggleBookStatus(${index})">
+                ${book.available ? 'Issue Book' : 'Process Return'}
+              </button>
+            </div>
+          `;
+          shelf.appendChild(itemDiv);
+        });
+      }
+
+      addNewBook() {
+        const titleEl = document.getElementById("input-title");
+        const authorEl = document.getElementById("input-author");
+        const yearEl = document.getElementById("input-year");
+
+        if (!titleEl.value || !authorEl.value || !yearEl.value) {
+          alert("Please fill out all book details.");
+          return;
+        }
+
+        const freshBook = new Book(titleEl.value, authorEl.value, parseInt(yearEl.value));
+        this.addBook(freshBook);
+
+        // Clear values out safely
+        titleEl.value = "";
+        authorEl.value = "";
+        yearEl.value = "";
+      }
+    }
+
+
+    const app = {
+      library: new Library("Classic Registry"),
+      addNewBook: function() { this.library.addNewBook(); }
+    };
+
+    app.library.addBook(new Book("What True Love Looks Like", "Zainab Ajakaye", 2020));
+    app.library.addBook(new Book("Things Fall Apart", "Chinua Achebe", 1958));
+    app.library.addBook(new Book("The Famished Road", "Ben Okri", 1991));
+    app.library.addBook(new Book("Half of a Yellow Sun", "Chimamanda Ngozi Adichie", 2006));
+  </script>
+</body>
+</html>

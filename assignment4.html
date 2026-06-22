@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Results Table</title>
+<style>
+    body {
+        font-family: Georgia, 'Times New Roman', Times, serif;
+        background-color: #f4f7f6;
+        padding: 40px 20px;
+        display: flex;
+        justify-content: center;
+    }
+    .table-container {
+        background-color: #ffffff;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        width: 100%;
+        max-width: 600px;
+    }
+    h2 {
+        text-align: center;
+        color: #333;
+        margin-top: 0;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    th {
+        background-color: #2c3e50;
+        color: white;
+    }
+    tr:hover {
+        background-color: #f9f9f9;
+    }
+    .status {
+        font-weight: bold;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.9em;
+        text-align: center;
+        display: inline-block;
+    }
+    .pass {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    .fail {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+</style>
+</head>
+<body>
+
+<div class="table-container">
+    <h2>Student Performance Results</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Average Score</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="results-body">
+           
+        </tbody>
+    </table>
+</div>
+
+<script>
+
+const jsonString = `[
+        {"name": "Zainab", "CSC 104": 90, "COS 102": 99, "CSC 106": 90},
+        {"name": "Esther", "CSC 104": 70, "COS 102": 80, "CSC 106": 75},
+        {"name": "Jereniah", "CSC 104": 90, "COS 102": 90, "CSC 106": 95},
+        {"name": "Peter", "CSC 104": 40, "COS 102": 50, "CSC 106": 45}
+ ]`;
+
+function generateTable() {
+    try {
+        const students = JSON.parse(jsonString);
+        const tbody = document.getElementById("results-body");
+        let rowsHtml = "";
+
+        students.forEach(student => {
+            
+            const total = student["CSC 104"] + student["COS 102"] + student["CSC 106"];
+            const average = (total / 3).toFixed(1);
+            
+           
+            const isPass = average >= 50;
+            const statusClass = isPass ? "pass" : "fail";
+            const statusText = isPass ? "Pass" : "Fail";
+
+            rowsHtml += `
+                <tr>
+                    <td><strong>${student.name}</strong></td>
+                    <td>${average}</td>
+                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                </tr>
+            `;
+        });
+
+        tbody.innerHTML = rowsHtml;
+    } catch (error) {
+        document.getElementById("results-body").innerHTML = `
+            <tr>
+                <td colspan="3" style="color: red; text-align: center;">
+                    Error parsing JSON data. Please check your syntax.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+window.onload = generateTable;
+</script>
+
+</body>
+</html>

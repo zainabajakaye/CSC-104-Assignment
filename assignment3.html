@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4C Hair Care Quiz</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f7f3f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    .quiz-container {
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 480px;
+        text-align: center;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    .question-box {
+        font-size: 1.2em;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: #333;
+    }
+    .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .option-btn {
+        background-color: #fafafa;
+        border: 2px solid #e0e0e0;
+        padding: 15px;
+        border-radius: 8px;
+        font-size: 1em;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: left;
+    }
+    .option-btn:hover {
+        background-color: #f0f0f0;
+        border-color: #bbb;
+    }
+    .correct {
+        background-color: #d4edda !important;
+        border-color: #28a745 !important;
+        color: #155724 !important;
+        font-weight: bold;
+    }
+    .wrong {
+        background-color: #f8d7da !important;
+        border-color: #dc3545 !important;
+        color: #721c24 !important;
+    }
+    #score-container {
+        display: none;
+    }
+    .score-text {
+        font-size: 1.6em;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #2c3e50;
+    }
+    .grade-remark {
+        font-size: 1.2em;
+        color: #8e44ad;
+        margin-bottom: 25px;
+        font-style: italic;
+    }
+    .review-box {
+        text-align: left;
+        background-color: #fdfaf6;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        border: 1px solid #f1e5d8;
+    }
+    .review-item {
+        margin-bottom: 18px;
+        border-bottom: 1px dashed #e0e0e0;
+        padding-bottom: 12px;
+    }
+    .review-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .review-question {
+        font-weight: bold;
+        color: #444;
+        margin-bottom: 5px;
+    }
+    .review-answer {
+        color: #27ae60;
+        font-weight: bold;
+        font-size: 0.95em;
+    }
+    .restart-btn {
+        background-color: #2c3e50;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        font-size: 1em;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+    .restart-btn:hover {
+        background-color: #1a252f;
+    }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-box">
+        <div class="question-box" id="question-text">Loading question...</div>
+        <div class="options-container" id="options-box"></div>
+    </div>
+    
+    <div id="score-container">
+        <div class="score-text">Final Score: <span id="final-score"></span>/5</div>
+        <div class="grade-remark" id="grade-remark-text"></div>
+        <div class="question-box" style="margin-bottom: 10px; border-top: 2px solid #eee; padding-top: 15px;">Answer Review</div>
+        <div class="review-box" id="review-box"></div>
+        <button class="restart-btn" onclick="restartQuiz()">Retake Quiz</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {
+        question: "Which moisturising method sequence is heavily recommended to lock moisture into high-porosity 4C hair?",
+        options: ["LOC Method (Liquid, Oil, Cream)", "LCO Method (Liquid, Cream, Oil)", "COL Method (Cream, Oil, Liquid)", "Oil-only Method"],
+        correctIndex: 1,
+        reason: "The LCO method works exceptionally well for 4C hair because applying the heavy oil last seals the liquid and cream layers into the tight coils tightly."
+    },
+    {
+        question: "Why is 4C hair highly prone to extreme shrinkage (up to 70-80%)?",
+        options: ["It lacks a cortex layer", "The densely packed, tight zig-zag pattern compresses closely", "It absorbs too much dry air", "Shrinkage only happens when hair is damaged"],
+        correctIndex: 1,
+        reason: "The tightly coiled, zig-zag structure of 4C strands naturally springs together closely when wet or hydrated, causing major shrinkage."
+    },
+    {
+        question: "Which tool is safest for detangling stubborn knots in 4C hair to minimise breakage?",
+        options: ["Fine-tooth plastic comb", "Your fingers (Finger detangling)", "Boar bristle brush on dry hair", "Metal-pronged afro pick"],
+        correctIndex: 1,
+        reason: "Finger detangling allows you to feel and gently separate knots without aggressively snapping the fragile 4C hair strands."
+    },
+    {
+        question: "What is the primary benefit of doing a 'Pre-poo' treatment on 4C hair?",
+        options: ["It permanently changes your curl pattern", "It protects hair from being stripped of natural oils during shampooing", "It replaces the need for a deep conditioner", "It straightens the roots instantly"],
+        correctIndex: 2,
+        reason: "Pre-shampooing (pre-pooing) with oils or conditioners coats the hair, protecting vulnerable 4C coils from moisture stripping by harsh surfactants."
+    },
+    {
+        question: "How should you prepare 4C hair before going to bed to prevent extreme matting?",
+        options: ["Leave it loose and sleep on a cotton pillowcase", "Put it into loose twists/braids and wear a satin bonnet", "Gel it down into a tight ponytail", "Wash it right before sleeping and leave it wet"],
+        correctIndex: 1,
+        reason: "Styling hair into loose sections prevents tangling, while a satin bonnet stops moisture loss from friction."
+    }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion() {
+    answered = false;
+    let currentQuiz = quizData[currentQuestionIndex];
+    document.getElementById("question-text").innerText = `Q${currentQuestionIndex + 1}: ${currentQuiz.question}`;
+    
+    let optionsHtml = "";
+    currentQuiz.options.forEach((option, index) => {
+        optionsHtml += `<button class="option-btn" onclick="selectAnswer(${index}, this)">${option}</button>`;
+    });
+    document.getElementById("options-box").innerHTML = optionsHtml;
+}
+
+function selectAnswer(selectedIndex, btnElement) {
+    if (answered) return;
+    answered = true;
+    
+    let currentQuiz = quizData[currentQuestionIndex];
+    let buttons = document.querySelectorAll(".option-btn");
+    
+    if (selectedIndex === currentQuiz.correctIndex) {
+        btnElement.classList.add("correct");
+        score++;
+    } else {
+        btnElement.classList.add("wrong");
+        buttons[currentQuiz.correctIndex].classList.add("correct");
+    }
+    
+    setTimeout(() => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showScore();
+        }
+    }, 1500);
+}
+
+function showScore() {
+    document.getElementById("quiz-box").style.display = "none";
+    document.getElementById("score-container").style.display = "block";
+    document.getElementById("final-score").innerText = score;
+    
+    let remarkText = "";
+    if (score === 5) remarkText = "👑 Absolute 4C Royalty! Perfect score.";
+    else if (score >= 3) remarkText = "✨ Great job! You know your coils well.";
+    else remarkText = "🌱 Heavy shrinkage? Keep learning how to unlock your 4C moisture routine.";
+    
+    document.getElementById("grade-remark-text").innerText = remarkText;
+
+    let reviewHtml = "";
+    quizData.forEach((item, index) => {
+        reviewHtml += `<div class="review-item">
+            <div class="review-question">${index + 1}. ${item.question}</div>
+            <div class="review-answer">✔ Correct Answer: ${item.options[item.correctIndex]}</div>
+            <div style="font-size:0.85em; color:#555; margin-top:4px;"><strong>Why:</strong> ${item.reason}</div>
+        </div>`;
+    });
+    document.getElementById("review-box").innerHTML = reviewHtml;
+}
+
+function restartQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    document.getElementById("quiz-box").style.display = "block";
+    document.getElementById("score-container").style.display = "none";
+    loadQuestion();
+}
+
+window.onload = loadQuestion;
+</script>
+
+</body>
+</html>

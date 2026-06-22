@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f9f9f9;
+        }
+        h2 {
+            color: #333;
+        }
+        table {
+            width: 100%;
+            max-width: 600px;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .status-pass {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .status-fail {
+            color: #c0392b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Student Performance Report</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Average</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="studentTableBody">
+          
+        </tbody>
+    </table>
+
+<script>
+    
+    let schoolData = `{"classA":[
+    {"name":"Donald", "CSC101":72, "CSC102":55, "CSC103":68},
+    {"name":"Chiamaka", "CSC101":40, "CSC102":48, "CSC103":35},
+    {"name":"Zainab", "CSC101":85, "CSC102":90, "CSC103":78},
+    {"name":"David", "CSC101":60, "CSC102":52, "CSC103":44}],
+    "classB":[
+    {"name":"Fatima", "CSC101":91, "CSC102":88, "CSC103":95},
+    {"name":"Tunde", "CSC101":30, "CSC102":45, "CSC103":50},
+    {"name":"Blessing","CSC101":77, "CSC102":63, "CSC103":70},
+    {"name":"Seun", "CSC101":55, "CSC102":49, "CSC103":58}]}`;
+
+    
+    const parsedData = JSON.parse(schoolData);
+
+    const tableBody = document.getElementById('studentTableBody');
+
+   
+    function processClassData(studentsList) {
+        studentsList.forEach(student => {
+            
+            const totalScore = student.CSC101 + student.CSC102 + student.CSC103;
+            const average = (totalScore / 3).toFixed(2);
+            const isPass = average >= 50;
+            const statusText = isPass ? "Pass" : "Fail";
+            const statusClass = isPass ? "status-pass" : "status-fail";
+
+            const row = `<tr>
+                <td>${student.name}</td>
+                <td>${average}%</td>
+                <td class="${statusClass}">${statusText}</td>
+            </tr>`;
+            
+            tableBody.innerHTML += row;
+        });
+    }
+
+    processClassData(parsedData.classA);
+    processClassData(parsedData.classB);
+</script>
+
+</body>
+</html>
